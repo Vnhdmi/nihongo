@@ -2,138 +2,202 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JLPT Smart Quiz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Quiz</title>
     <style>
         :root {
             --primary: #3498db;
-            --ai-color: #9b59b6; /* Màu tím cho chế độ AI */
-            --user-color: #e67e22; /* Màu cam cho chế độ User */
-            --success: #2ecc71;
-            --error: #e74c3c;
-            --bg: #f4f7f6;
+            --ai-color: #8e44ad;
+            --user-color: #d35400;
+            --success: #27ae60;
+            --error: #c0392b;
+            --bg: #ecf0f1;
             --card: #ffffff;
             --text: #2c3e50;
+            --highlight: #e74c3c; /* Màu đỏ cho từ khóa */
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
-            padding: 20px;
+            padding: 15px;
+            padding-bottom: 50px;
         }
 
         .container { max-width: 800px; margin: 0 auto; }
 
-        /* Header */
+        /* --- HEADER & CONTROLS --- */
         header {
             background: var(--card);
-            padding: 20px;
+            padding: 15px;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
             position: sticky;
             top: 10px;
             z-index: 100;
             text-align: center;
+            border: 1px solid #ddd;
         }
 
-        h1 { margin: 0 0 15px 0; font-size: 1.5rem; color: var(--text); }
+        h1 { 
+            margin: 0 0 10px 0; 
+            font-size: 1.4rem; 
+            color: var(--text); 
+        }
         
         .mode-badge {
             display: inline-block;
-            padding: 5px 10px;
+            padding: 4px 12px;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-weight: bold;
             color: white;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .controls {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             justify-content: center;
             flex-wrap: wrap;
         }
 
         .btn {
-            padding: 10px 15px;
+            padding: 10px 16px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-weight: 600;
-            transition: all 0.2s;
             font-size: 0.9rem;
             color: #555;
-            background: #eee;
-            border: 2px solid transparent;
+            background: #f0f2f5;
+            transition: all 0.2s;
+            flex: 1 1 auto; /* Mobile: Nút tự co giãn */
+            min-width: 120px;
         }
 
-        /* Button Styles */
-        .btn:hover { transform: translateY(-2px); }
+        .btn:active { transform: scale(0.98); }
         
-        .btn.active-edit { background: white; border-color: var(--user-color); color: var(--user-color); }
-        .btn.active-user { background: var(--user-color); color: white; box-shadow: 0 4px 10px rgba(230, 126, 34, 0.4); }
-        .btn.active-ai { background: var(--ai-color); color: white; box-shadow: 0 4px 10px rgba(155, 89, 182, 0.4); }
+        .btn.active-edit { background: white; border: 2px solid var(--user-color); color: var(--user-color); }
+        .btn.active-user { background: var(--user-color); color: white; box-shadow: 0 4px 10px rgba(211, 84, 0, 0.3); }
+        .btn.active-ai { background: var(--ai-color); color: white; box-shadow: 0 4px 10px rgba(142, 68, 173, 0.3); }
 
-        /* Question Cards */
-        .quiz-list { margin-top: 25px; display: flex; flex-direction: column; gap: 20px; }
+        /* --- QUESTION CARDS --- */
+        .quiz-list { margin-top: 20px; display: flex; flex-direction: column; gap: 20px; }
         
         .question-card {
             background: var(--card);
             padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
-            border-left: 5px solid #ddd;
-            transition: border-color 0.3s;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 6px solid #bdc3c7;
+            transition: border-color 0.3s, transform 0.2s;
         }
 
-        .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; }
-        .question-text span { color: #7f8c8d; font-size: 0.9em; margin-right: 8px; }
+        /* HIGHLIGHT STYLE (Phần sửa quan trọng) */
+        .keyword {
+            color: var(--highlight);
+            font-weight: 800;
+            font-size: 1.3em; /* To hơn chữ thường */
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            padding: 0 2px;
+        }
 
-        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .question-text { 
+            font-size: 1.15rem; 
+            line-height: 1.6; 
+            font-weight: 500; 
+            margin-bottom: 20px; 
+        }
+        
+        .question-num { 
+            color: #7f8c8d; 
+            font-size: 0.9em; 
+            font-weight: 700;
+            margin-right: 5px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .options-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 12px; 
+        }
         
         .option-btn {
-            padding: 12px 15px;
+            padding: 14px 16px;
             background: #f8f9fa;
             border: 2px solid #e9ecef;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
             text-align: left;
-            transition: all 0.2s;
-            font-size: 1rem;
+            transition: background 0.2s, border-color 0.2s;
+            font-size: 1.05rem;
+            color: #34495e;
+            position: relative;
         }
-        .option-btn:hover { background: #e9ecef; }
 
-        /* --- LOGIC STYLES --- */
-        
-        /* 1. EDIT MODE */
-        body.mode-edit .question-card { border-left-color: #bdc3c7; }
+        /* --- LOGIC COLORS --- */
+        /* Edit Mode */
+        body.mode-edit .question-card { border-left-color: #95a5a6; }
         body.mode-edit .option-btn.is-key {
-            border-color: var(--user-color); background: #fdf2e9; color: var(--user-color); font-weight: bold;
+            border-color: var(--user-color); 
+            background: #fdf2e9; 
+            color: var(--user-color); 
+            font-weight: bold;
         }
-        body.mode-edit .option-btn.is-key::after { content: " (Đã lưu)"; float: right; font-size: 0.8em; }
+        body.mode-edit .option-btn.is-key::after { 
+            content: "✔ Đã chọn"; 
+            position: absolute; right: 10px; font-size: 0.8em; opacity: 0.8; 
+        }
 
-        /* 2. QUIZ USER MODE */
+        /* Quiz Modes */
         body.mode-quiz-user .question-card { border-left-color: var(--user-color); }
-        
-        /* 3. QUIZ AI MODE */
         body.mode-quiz-ai .question-card { border-left-color: var(--ai-color); }
 
-        /* Common Correct/Wrong Styles for Quiz Modes */
         body[class*="mode-quiz"] .option-btn.correct {
             background: var(--success); color: white; border-color: var(--success);
         }
         body[class*="mode-quiz"] .option-btn.wrong {
-            background: var(--error); color: white; border-color: var(--error); animation: shake 0.4s;
+            background: var(--error); color: white; border-color: var(--error); 
+            animation: shake 0.4s;
         }
 
-        .divider { margin: 40px 0 20px 0; border-top: 2px dashed #ccc; text-align: center; }
-        .divider span { background: var(--bg); padding: 0 15px; position: relative; top: -14px; color: #7f8c8d; font-weight: bold; }
+        /* Divider */
+        .divider { 
+            margin: 40px 0 20px 0; 
+            border-top: 2px dashed #bdc3c7; 
+            text-align: center; 
+        }
+        .divider span { 
+            background: var(--bg); 
+            padding: 5px 20px; 
+            position: relative; 
+            top: -16px; 
+            color: #7f8c8d; 
+            font-weight: bold; 
+            border-radius: 15px;
+            border: 1px dashed #bdc3c7;
+        }
 
         @keyframes shake { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
-        @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } .controls { flex-direction: column; } }
+
+        /* --- MOBILE RESPONSIVE --- */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .options-grid { grid-template-columns: 1fr; } /* 1 cột trên mobile */
+            .controls { flex-direction: column; width: 100%; }
+            .btn { width: 100%; padding: 12px; }
+            h1 { font-size: 1.2rem; }
+            .question-text { font-size: 1.1rem; }
+            .option-btn { padding: 16px; /* Dễ bấm hơn */ }
+        }
     </style>
 </head>
 <body class="mode-quiz-ai">
@@ -141,7 +205,7 @@
 <div class="container">
     <header>
         <div id="modeBadge" class="mode-badge" style="background:var(--ai-color);">Đang dùng đáp án AI</div>
-        <h1>🇯🇵 Luyện Thi JLPT</h1>
+        <h1>🇯🇵 Luyện Thi</h1>
         
         <div class="controls">
             <button class="btn" id="btnEdit" onclick="setMode('edit')">🛠 1. Sửa Đáp Án</button>
@@ -154,16 +218,18 @@
 </div>
 
 <script>
-    // --- 1. DỮ LIỆU CÂU HỎI ---
+    // Hàm hỗ trợ highlight từ khóa
+    // Cách dùng: "Câu hỏi bình thường <k>Từ cần nổi bật</k> tiếp theo..."
     const rawData = [
-        // DE 12
-        { s: "Đề 12 - Mondai 1", q: "日本では終身雇用制度が崩壊し、転職経験のある人が増えてきた。", a: ["ほうかい", "ほうがい", "ほうかい", "ぽうがい"] },
-        { s: "Đề 12 - Mondai 1", q: "いいスピーチは最初のひとことが肝心だと言われているので入念に準備した。", a: ["かんじん", "かんしん", "がんじん", "がんしん"] },
-        { s: "Đề 12 - Mondai 1", q: "配偶者間暴力は殺人などの重大事件に発展する可能性がある。", a: ["はいぞくしゃ", "はいぐうしゃ", "ふうふ", "はいくうしゃ"] },
-        { s: "Đề 12 - Mondai 1", q: "仕事一筋だった父が、定年後ボランティア活動に生きがいを見い出した。", a: ["いちすじ", "いちきん", "ひとすじ", "ひときん"] },
-        { s: "Đề 12 - Mondai 1", q: "あの若者の腕はまだまだ未熟だが、将来性は評価できる。", a: ["みじゅく", "みしゅぐ", "みじょく", "みち"] },
-        { s: "Đề 12 - Mondai 1", q: "一度沸騰させたお湯を冷ました白湯の持つ、体質を改善する効果が注目されている。", a: ["ふっとう", "ふっどう", "ふつどう", "ふつとう"] },
+        // DE 12 - Mondai 1 (Thêm thẻ <k> vào từ Kanji để highlight)
+        { s: "Đề 12 - Mondai 1", q: "日本では終身雇用制度が<k>崩壊</k>し、転職経験のある人が増えてきた。", a: ["ほうかい", "ほうがい", "ほうかい", "ぽうがい"] },
+        { s: "Đề 12 - Mondai 1", q: "いいスピーチは最初のひとことが<k>肝心</k>だと言われているので入念に準備した。", a: ["かんじん", "かんしん", "がんじん", "がんしん"] },
+        { s: "Đề 12 - Mondai 1", q: "<k>配偶者</k>間暴力は殺人などの重大事件に発展する可能性がある。", a: ["はいぞくしゃ", "はいぐうしゃ", "ふうふ", "はいくうしゃ"] },
+        { s: "Đề 12 - Mondai 1", q: "仕事<k>一筋</k>だった父が、定年後ボランティア活動に生きがいを見い出した。", a: ["いちすじ", "いちきん", "ひとすじ", "ひときん"] },
+        { s: "Đề 12 - Mondai 1", q: "あの若者の腕はまだまだ<k>未熟</k>だが、将来性は評価できる。", a: ["みじゅく", "みしゅぐ", "みじょく", "みち"] },
+        { s: "Đề 12 - Mondai 1", q: "一度<k>沸騰</k>させたお湯を冷ました白湯の持つ、体質を改善する効果が注目されている。", a: ["ふっとう", "ふっどう", "ふつどう", "ふつとう"] },
         
+        // DE 12 - Mondai 2 (Khoảng trắng ( ) tự động dễ nhìn, ko cần highlight thêm)
         { s: "Đề 12 - Mondai 2", q: "先輩の指導は厳しいが、（　　）に相手の成長を思いやるやさしさがある。", a: ["心身", "内定", "根底", "内緒"] },
         { s: "Đề 12 - Mondai 2", q: "結婚（　　）の被害者の多くは、自分は被害にあわない自信があったと言っている。", a: ["詐偽", "詐欺", "索疑", "裁疑"] },
         { s: "Đề 12 - Mondai 2", q: "今回の津波の被害はかつて直面した自然災害の中でも最も（　　）ものだった。", a: ["悲惨な", "冷淡な", "痛快な", "盛大な"] },
@@ -172,13 +238,15 @@
         { s: "Đề 12 - Mondai 2", q: "自然な仕上がりの写真を撮りたいなら、（　　）の使用は控えたほうがいい。", a: ["フラッシュ", "モニター", "バッテリー", "システム"] },
         { s: "Đề 12 - Mondai 2", q: "本大学は優秀な人材を集め、しかるべき予算と研究費を与えて大学の発展を（　　）いる。", a: ["励まして", "費やして", "果たして", "図って"] },
 
-        { s: "Đề 12 - Mondai 3", q: "読者と広告が著しく減って、経営が厳しくなっている新聞社が増えている。", a: ["目をおおって", "目に見えて", "目を通して", "目をみはって"] },
-        { s: "Đề 12 - Mondai 3", q: "科学の進歩をはばむこの研究室の古いしきたりを何とかしたい。", a: ["阻止する", "防衛する", "干渉する", "棄権する"] },
-        { s: "Đề 12 - Mondai 3", q: "はじめまして。おうわさはかねがねうけたまわっておりました。", a: ["いろいろ", "前から", "何度も", "あちこちで"] },
-        { s: "Đề 12 - Mondai 3", q: "仕事を途中で投げ出すなんて、なんと無責任なやつだ。", a: ["脱出する", "破棄する", "廃止する", "放棄する"] },
-        { s: "Đề 12 - Mondai 3", q: "健康のためにお酒を控えている。", a: ["キープして", "リードして", "セーブして", "フォローして"] },
-        { s: "Đề 12 - Mondai 3", q: "彼女を何度か食事に誘ったんだが、断られた。どうも脈はなさそうだ。", a: ["つよみ", "のぞみ", "たのみ", "このみ"] },
+        // DE 12 - Mondai 3 (Highlight từ đồng nghĩa)
+        { s: "Đề 12 - Mondai 3", q: "読者と広告が<k>著しく</k>減って、経営が厳しくなっている新聞社が増えている。", a: ["目をおおって", "目に見えて", "目を通して", "目をみはって"] },
+        { s: "Đề 12 - Mondai 3", q: "科学の進歩を<k>はばむ</k>この研究室の古いしきたりを何とかしたい。", a: ["阻止する", "防衛する", "干渉する", "棄権する"] },
+        { s: "Đề 12 - Mondai 3", q: "はじめまして。おうわさは<k>かねがね</k>うけたまわっておりました。", a: ["いろいろ", "前から", "何度も", "あちこちで"] },
+        { s: "Đề 12 - Mondai 3", q: "仕事を途中で<k>投げ出す</k>なんて、なんと無責任なやつだ。", a: ["脱出する", "破棄する", "廃止する", "放棄する"] },
+        { s: "Đề 12 - Mondai 3", q: "健康のためにお酒を<k>控えて</k>いる。", a: ["キープして", "リードして", "セーブして", "フォローして"] },
+        { s: "Đề 12 - Mondai 3", q: "彼女を何度か食事に誘ったんだが、断られた。どうも<k>脈</k>はなさそうだ。", a: ["つよみ", "のぞみ", "たのみ", "このみ"] },
 
+        // DE 12 - Mondai 5
         { s: "Đề 12 - Mondai 5", q: "授業が終わるが（　　）、歓声をあげながら子どもたちは運動場に飛び出した。", a: ["早いか", "とたんに", "いなや", "終わらずや"] },
         { s: "Đề 12 - Mondai 5", q: "先生はパーティーに顔を見せてくださったが、病後（　　）、すぐ帰られた。", a: ["とはいえ", "とあれば", "といえども", "のこととて"] },
         { s: "Đề 12 - Mondai 5", q: "専門の医者（　　）、その患者の病気がなんであるか、判断がつかなかった。", a: ["までは", "であれば", "ですら", "のみ"] },
@@ -190,14 +258,15 @@
         { s: "Đề 12 - Mondai 5", q: "けがは幸い命（　　）、当分は入院をしなくてはならない。", a: ["にかかわるほどではなかったが", "におよぶほどでもなかったが", "に至るまでではなかったが", "をとりとめるほどでもなかったが"] },
         { s: "Đề 12 - Mondai 5", q: "無農薬のこのリンゴはほかのリンゴの１０倍近い値段にもかかわらず、（　　）。", a: ["飛ぶように売れている", "ほとんど売れないでいる", "やっぱり売れなかった", "売れそうにもない"] },
 
-        // DE 13
-        { s: "Đề 13 - Mondai 1", q: "国費留学生の選考基準に該当する者は必要書類を提出することになっている。", a: ["かっとう", "だとう", "かくとう", "がいとう"] },
-        { s: "Đề 13 - Mondai 1", q: "洪水で家を失った被災者の受け入れ態勢は徐々に整ってきた。", a: ["たいくつ", "たいせい", "たっせい", "たいぜい"] },
-        { s: "Đề 13 - Mondai 1", q: "企業の採用が相次いで減り、学生たちは危機感を募らせている。", a: ["つのらせて", "あせらせて", "うちきらせて", "うならせて"] },
-        { s: "Đề 13 - Mondai 1", q: "価格のことはともかく、素材の変更だけはデザイナーとして譲歩するわけにはいかない。", a: ["じょうほ", "しんぽ", "じょうぽ", "ちょうほ"] },
-        { s: "Đề 13 - Mondai 1", q: "我が社では就業時間中に私的にネットを使う行為を制限している。", a: ["しゅつぎょう", "しゅうぎょう", "しつぎょう", "しゅぎょう"] },
-        { s: "Đề 13 - Mondai 1", q: "病院に着くやいなや、母が旅立ったと知らされ呆然としてしまった。", a: ["しゃくぜん", "あぜん", "ぼうぜん", "ほうぜん"] },
+        // DE 13 - Mondai 1
+        { s: "Đề 13 - Mondai 1", q: "国費留学生の選考基準に<k>該当</k>する者は必要書類を提出することになっている。", a: ["かっとう", "だとう", "かくとう", "がいとう"] },
+        { s: "Đề 13 - Mondai 1", q: "洪水で家を失った被災者の受け入れ<k>態勢</k>は徐々に整ってきた。", a: ["たいくつ", "たいせい", "たっせい", "たいぜい"] },
+        { s: "Đề 13 - Mondai 1", q: "企業の採用が相次いで減り、学生たちは危機感を<k>募らせて</k>いる。", a: ["つのらせて", "あせらせて", "うちきらせて", "うならせて"] },
+        { s: "Đề 13 - Mondai 1", q: "価格のことはともかく、素材の変更だけはデザイナーとして<k>譲歩</k>するわけにはいかない。", a: ["じょうほ", "しんぽ", "じょうぽ", "ちょうほ"] },
+        { s: "Đề 13 - Mondai 1", q: "我が社では<k>就業</k>時間中に私的にネットを使う行為を制限している。", a: ["しゅつぎょう", "しゅうぎょう", "しつぎょう", "しゅぎょう"] },
+        { s: "Đề 13 - Mondai 1", q: "病院に着くやいなや、母が旅立ったと知らされ<k>呆然</k>としてしまった。", a: ["しゃくぜん", "あぜん", "ぼうぜん", "ほうぜん"] },
 
+        // DE 13 - Mondai 2
         { s: "Đề 13 - Mondai 2", q: "入場料金を（　　）300円引き下げたところ、遊園地の入場者数は増加した。", a: ["一律", "一目", "一向", "一致"] },
         { s: "Đề 13 - Mondai 2", q: "この道路建設の計画が、動植物の保護に（　　）していないという声が上がっている。", a: ["考察", "配慮", "活用", "安定"] },
         { s: "Đề 13 - Mondai 2", q: "値段やブランドに関係なく、自分の（　　）意識で物を選んでいる。", a: ["和", "無", "美", "超"] },
@@ -206,21 +275,23 @@
         { s: "Đề 13 - Mondai 2", q: "新しく社長に就任した彼は、アルバイトから社長に上りつめた異色の（　　）を持つ。", a: ["経路", "職種", "就職", "経歴"] },
         { s: "Đề 13 - Mondai 2", q: "火山灰が地上に降りそそぎ、人間が有害物質を吸い込む（　　）が出てきた。", a: ["恐れ", "脅え", "勢い", "過ち"] },
 
-        { s: "Đề 13 - Mondai 3", q: "昔の趣が残っている町並みを住民たちは大切に保存している。", a: ["事情", "雰囲気", "思い出", "具合"] },
-        { s: "Đề 13 - Mondai 3", q: "新商品開発のプロジェクトは君に任せるよ。", a: ["提案", "流通", "企画", "検討"] },
-        { s: "Đề 13 - Mondai 3", q: "私は自分の失敗を笑ってごまかしたが、足ががたがた震えてしまった。", a: ["取り消した", "取り繕った", "受け流した", "受け止めた"] },
-        { s: "Đề 13 - Mondai 3", q: "娘の身勝手な行動に、母親はもううんざりしている。", a: ["さまになって", "ものになって", "いやになって", "くせになって"] },
-        { s: "Đề 13 - Mondai 3", q: "新しい会社設立のもくろみは資金不足であえなく夢と終わった。", a: ["計画", "前途", "対策", "損得"] },
-        { s: "Đề 13 - Mondai 3", q: "春から社会人になり生活が一変した。", a: ["しっかり築かれた", "やっと慣れた", "すっきり整った", "すっかり改まった"] },
+        // DE 13 - Mondai 3
+        { s: "Đề 13 - Mondai 3", q: "昔の<k>趣</k>が残っている町並みを住民たちは大切に保存している。", a: ["事情", "雰囲気", "思い出", "具合"] },
+        { s: "Đề 13 - Mondai 3", q: "新商品開発の<k>プロジェクト</k>は君に任せるよ。", a: ["提案", "流通", "企画", "検討"] },
+        { s: "Đề 13 - Mondai 3", q: "私は自分の失敗を笑って<k>ごまかした</k>が、足ががたがた震えてしまった。", a: ["取り消した", "取り繕った", "受け流した", "受け止めた"] },
+        { s: "Đề 13 - Mondai 3", q: "娘の身勝手な行動に、母親はもう<k>うんざりして</k>いる。", a: ["さまになって", "ものになって", "いやになって", "くせになって"] },
+        { s: "Đề 13 - Mondai 3", q: "新しい会社設立の<k>もくろみ</k>は資金不足であえなく夢と終わった。", a: ["計画", "前途", "対策", "損得"] },
+        { s: "Đề 13 - Mondai 3", q: "春から社会人になり生活が<k>一変した</k>。", a: ["しっかり築かれた", "やっと慣れた", "すっきり整った", "すっかり改まった"] },
 
-        // DE 14
-        { s: "Đề 14 - Mondai 1", q: "食事時間が不規則だと胃腸の運動の規則性が損なわれて健康を害してしまう。", a: ["そこなわれ", "そんなわれ", "おそこなわれ", "になわれ"] },
-        { s: "Đề 14 - Mondai 1", q: "フィギュアスケートの選手たちは劇的に変わった採点方式に柔軟に対応することができた。", a: ["じゅうこう", "にゅうなん", "じゅうなん", "にゅうこう"] },
-        { s: "Đề 14 - Mondai 1", q: "美術館建設の計画案は満場一致で決定された。", a: ["まんぱ", "まんじょう", "まんしょう", "ばんじょう"] },
-        { s: "Đề 14 - Mondai 1", q: "夜空に稲光が走り、あたりが一瞬明るくなった。", a: ["いねびかり", "いねひかり", "いなひかり", "いなびかり"] },
-        { s: "Đề 14 - Mondai 1", q: "酒に酔った乗客が電車に接触したり、ホームから転落する事故が多発している。", a: ["せっしょく", "せつしょく", "せしょく", "せつじょく"] },
-        { s: "Đề 14 - Mondai 1", q: "過去の事件から類推すると今回の事件は顔見知りによる犯行の可能性が高い。", a: ["るいせき", "るいずい", "ていすい", "るいすい"] },
+        // DE 14 - Mondai 1
+        { s: "Đề 14 - Mondai 1", q: "食事時間が不規則だと胃腸の運動の規則性が<k>損なわれて</k>健康を害してしまう。", a: ["そこなわれ", "そんなわれ", "おそこなわれ", "になわれ"] },
+        { s: "Đề 14 - Mondai 1", q: "フィギュアスケートの選手たちは劇的に変わった採点方式に<k>柔軟</k>に対応することができた。", a: ["じゅうこう", "にゅうなん", "じゅうなん", "にゅうこう"] },
+        { s: "Đề 14 - Mondai 1", q: "美術館建設の計画案は<k>満場</k>一致で決定された。", a: ["まんぱ", "まんじょう", "まんしょう", "ばんじょう"] },
+        { s: "Đề 14 - Mondai 1", q: "夜空に<k>稲光</k>が走り、あたりが一瞬明るくなった。", a: ["いねびかり", "いねひかり", "いなひかり", "いなびかり"] },
+        { s: "Đề 14 - Mondai 1", q: "酒に酔った乗客が電車に<k>接触</k>したり、ホームから転落する事故が多発している。", a: ["せっしょく", "せつしょく", "せしょく", "せつじょく"] },
+        { s: "Đề 14 - Mondai 1", q: "過去の事件から<k>類推</k>すると今回の事件は顔見知りによる犯行の可能性が高い。", a: ["るいせき", "るいずい", "ていすい", "るいすい"] },
 
+        // DE 14 - Mondai 2
         { s: "Đề 14 - Mondai 2", q: "部屋の模様替えをして、気分を（　　）した。", a: ["リフレッシュ", "リセット", "フレッシュ", "セット"] },
         { s: "Đề 14 - Mondai 2", q: "古いものを壊して、新しいものを作り出すのが発展だという考え方には（　　）を感じる。", a: ["強制", "同意", "反抗", "反発"] },
         { s: "Đề 14 - Mondai 2", q: "ワンマン社長の時代（　　）の経営方針では、グローバルな競争に勝ち残れない。", a: ["逆転", "錯誤", "誤差", "欠陥"] },
@@ -229,13 +300,15 @@
         { s: "Đề 14 - Mondai 2", q: "ご意見・ご（　　）については「お客様相談室」へご連絡ください。", a: ["教授", "理解", "教導", "要望"] },
         { s: "Đề 14 - Mondai 2", q: "国際社会はすべての核物質の管理体制を強化することで（　　）した。", a: ["決断", "結論", "合意", "意向"] },
 
-        { s: "Đề 14 - Mondai 3", q: "息子は精神的にもろいところがあったが、社会に出てから見違えるほどたくましくなった。", a: ["無能な", "軟弱な", "無邪気な", "陰気な"] },
-        { s: "Đề 14 - Mondai 3", q: "校長の無責任な行動は教育者に値しないと非難された。", a: ["不成立だ", "不安定だ", "不可解だ", "不相応だ"] },
-        { s: "Đề 14 - Mondai 3", q: "国は優秀な研究者や学生が研究に打ち込めるよう十分な資金を与えることにした。", a: ["集中できる", "実行できる", "推移できる", "調整できる"] },
-        { s: "Đề 14 - Mondai 3", q: "かりに景気の動向をしばらく見守ったとしても、業務の縮小は避けられないだろう。", a: ["たとえ", "どうせ", "きっと", "たぶん"] },
-        { s: "Đề 14 - Mondai 3", q: "彼は自分をふった彼女をみんなの前でののしった。", a: ["追求した", "強奪した", "非難した", "脅迫した"] },
-        { s: "Đề 14 - Mondai 3", q: "建て前では「性格がいちばん大事」と言っていても、男はやっぱり美人にひかれる。", a: ["裏", "本心", "表向き", "腹"] },
+        // DE 14 - Mondai 3
+        { s: "Đề 14 - Mondai 3", q: "息子は精神的に<k>もろい</k>ところがあったが、社会に出てから見違えるほどたくましくなった。", a: ["無能な", "軟弱な", "無邪気な", "陰気な"] },
+        { s: "Đề 14 - Mondai 3", q: "校長の無責任な行動は教育者に<k>値しない</k>と非難された。", a: ["不成立だ", "不安定だ", "不可解だ", "不相応だ"] },
+        { s: "Đề 14 - Mondai 3", q: "国は優秀な研究者や学生が研究に<k>打ち込める</k>よう十分な資金を与えることにした。", a: ["集中できる", "実行できる", "推移できる", "調整できる"] },
+        { s: "Đề 14 - Mondai 3", q: "かりに景気の動向をしばらく見守ったとしても、業務の縮小は<k>避けられない</k>だろう。", a: ["たとえ", "どうせ", "きっと", "たぶん"] },
+        { s: "Đề 14 - Mondai 3", q: "彼は自分をふった彼女をみんなの前で<k>ののしった</k>。", a: ["追求した", "強奪した", "非難した", "脅迫した"] },
+        { s: "Đề 14 - Mondai 3", q: "建て前では「性格がいちばん大事」と言っていても、男はやっぱり美人にひかれる。<br>(<k>建て前</k>)", a: ["裏", "本心", "表向き", "腹"] },
 
+        // DE 14 - Mondai 5
         { s: "Đề 14 - Mondai 5", q: "３歳から天才教育を受けている（　　）、あの少年のテクニックは大人顔負けだ。", a: ["だけに", "にしては", "わけで", "だけで"] },
         { s: "Đề 14 - Mondai 5", q: "この国家存亡の危機（　　）、大統領は国民に向けて緊急に演説した。", a: ["に応じて", "に際して", "に関して", "に先だって"] },
         { s: "Đề 14 - Mondai 5", q: "今さら失敗を嘆いた（　　）過去は変えられないんだから、これから先のことを考えろ。", a: ["ところで", "ことで", "としたら", "とはいえ"] },
@@ -247,7 +320,7 @@
         { s: "Đề 14 - Mondai 5", q: "お墓とは（　　）減るものではないから、住宅不足以上に墓地の不足が深刻な問題になりつつある。", a: ["増えるにしたがって", "増えこそすれ", "増えるどころか", "増えないとはいえ"] },
         { s: "Đề 14 - Mondai 5", q: "ずっと我慢してきたが、事ここに至ってはもう（　　）。", a: ["黙ってはいられない", "黙らずにはいられない", "黙るかいがない", "黙るおぼえはない"] },
 
-        // MỚI THÊM: DE 13 - Mondai 5 (Được chèn vào cuối để không làm lệch index cũ)
+        // DE 13 - Mondai 5
         { s: "Đề 13 - Mondai 5", q: "もぎたての桃のおいしさ（　　）、まさに「ほっぺたが落ちる」とはこのことだ。", a: ["いったら", "いうのは", "したら", "すると"] },
         { s: "Đề 13 - Mondai 5", q: "山奥には、いまだに電気もガスも使わず、昔（　　）生活をしている集落がある。", a: ["ままの", "ながらの", "らしい", "っぽい"] },
         { s: "Đề 13 - Mondai 5", q: "彼女は欲張りな女だとは思っていたが、まさか人の財産まで奪う（　　）。", a: ["とは", "のは", "ことは", "ものは"] },
@@ -260,7 +333,7 @@
         { s: "Đề 13 - Mondai 5", q: "やっとけがが治ったと思いきや、（　　）。", a: ["すっかり元気を取り戻した", "今度は風邪をひいてしまった", "明日から仕事を始めよう", "少しずつよくなっていった"] }
     ];
 
-    // --- 2. ĐÁP ÁN CỦA AI (Tôi đã giải sẵn theo hình ảnh) ---
+    // --- 2. ĐÁP ÁN CỦA AI ---
     const aiAnswers = {
         // De 12 - M1
         0: 0, 1: 0, 2: 1, 3: 2, 4: 0, 5: 0,
@@ -287,22 +360,13 @@
         // De 14 - M5
         67: 0, 68: 1, 69: 0, 70: 2, 71: 1, 72: 3, 73: 2, 74: 1, 75: 1, 76: 0,
 
-        // MỚI THÊM: KEY CHO DE 13 - M5 (Từ index 77 đến 86)
-        77: 0, // 26. いったら (Bạn gõ 'いったう' nhưng đúng phải là いったら, tôi sửa lại cho chuẩn)
-        78: 0, // 27. ままの
-        79: 0, // 28. とは (Cấu trúc ngạc nhiên: Nだとは...)
-        80: 2, // 29. ともなく (Làm gì đó một cách vô thức)
-        81: 1, // 30. はしから (Vừa làm xong đã bị... theo nghĩa tiêu cực)
-        82: 0, // 31. ともなると (Đến mức độ/giai đoạn nào đó thì...)
-        83: 1, // 32. おかない (ずにはおかない - Chắc chắn sẽ làm)
-        84: 1, // 33. いらしてください (Kính ngữ của 来る/行く)
-        85: 3, // 34. 食べないということはない (Phủ định kép = Có ăn)
-        86: 1  // 35. 今度は風邪を... (~と思いきや: Cứ tưởng là A, ai ngờ B ngược lại)
+        // KEY CHO DE 13 - M5
+        77: 0, 78: 0, 79: 0, 80: 2, 81: 1, 82: 0, 83: 1, 84: 1, 85: 3, 86: 1
     };
 
     const STORAGE_KEY = 'jlpt_user_keys';
     let userAnswers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    let currentMode = 'quiz-ai'; // Mặc định là AI mode cho tiện
+    let currentMode = 'quiz-ai';
 
     function init() {
         const container = document.getElementById('quizContainer');
@@ -325,7 +389,11 @@
 
             const qText = document.createElement('div');
             qText.className = 'question-text';
-            qText.innerHTML = `<span>Câu ${index + 1}.</span> ${item.q}`;
+            
+            // Xử lý thẻ <k> thành span highlight
+            let processedQ = item.q.replace(/<k>(.*?)<\/k>/g, '<span class="keyword">$1</span>');
+            
+            qText.innerHTML = `<span class="question-num">Câu ${index + 1}</span> ${processedQ}`;
             card.appendChild(qText);
 
             const grid = document.createElement('div');
@@ -337,9 +405,8 @@
                 btn.textContent = `${optIndex + 1}. ${opt}`;
                 btn.onclick = () => handleOptionClick(index, optIndex, btn);
                 
-                // Hiển thị trạng thái "Đã lưu" khi ở chế độ Edit
                 if (userAnswers[index] === optIndex) {
-                    btn.setAttribute('data-user-selected', 'true'); // Marker
+                    btn.setAttribute('data-user-selected', 'true');
                 }
 
                 grid.appendChild(btn);
@@ -356,38 +423,30 @@
         currentMode = mode;
         document.body.className = `mode-${mode}`;
         
-        // Update Buttons
         document.getElementById('btnEdit').className = `btn ${mode === 'edit' ? 'active-edit' : ''}`;
         document.getElementById('btnUser').className = `btn ${mode === 'quiz-user' ? 'active-user' : ''}`;
         document.getElementById('btnAi').className = `btn ${mode === 'quiz-ai' ? 'active-ai' : ''}`;
 
-        // Update Badge Text
         const badge = document.getElementById('modeBadge');
         if (mode === 'edit') {
-            badge.textContent = "🛠 Đang sửa đáp án (Lưu vào máy bạn)";
+            badge.textContent = "🛠 Chế độ sửa";
             badge.style.background = "#95a5a6";
             renderEditVisuals();
         } else if (mode === 'quiz-user') {
-            badge.textContent = "👤 Thi theo đáp án BẠN đã sửa";
+            badge.textContent = "👤 Key Của Bạn";
             badge.style.background = "var(--user-color)";
             resetQuizVisuals();
         } else if (mode === 'quiz-ai') {
-            badge.textContent = "🤖 Thi theo đáp án AI (Gợi ý sẵn)";
+            badge.textContent = "🤖 Key Của AI";
             badge.style.background = "var(--ai-color)";
             resetQuizVisuals();
         }
     }
 
-    // Hàm render visual cho chế độ Edit (hiện các câu đã lưu)
     function renderEditVisuals() {
         document.querySelectorAll('.option-btn').forEach(btn => {
             btn.classList.remove('is-key', 'correct', 'wrong');
-            // Nếu button này trùng với userAnswers -> highlight
-            // Cần tìm lại index của câu hỏi và option... hơi phức tạp nếu ko có ID
-            // Cách đơn giản: Duyệt lại userAnswers
         });
-
-        // Loop qua userAnswers để highlight
         for (const [qIndex, optIndex] of Object.entries(userAnswers)) {
             const card = document.getElementById(`q-${qIndex}`);
             if (card) {
@@ -407,32 +466,23 @@
         const parent = btnElement.parentElement;
 
         if (currentMode === 'edit') {
-            // --- LOGIC 1: LƯU KEY USER ---
             userAnswers[qIndex] = optIndex;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(userAnswers));
-            
-            // UI Update
             parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('is-key'));
             btnElement.classList.add('is-key');
-
         } else {
-            // --- LOGIC 2 & 3: CHẤM ĐIỂM ---
             let keyToCompare = null;
-
             if (currentMode === 'quiz-user') {
                 keyToCompare = userAnswers[qIndex];
                 if (keyToCompare === undefined || keyToCompare === null) {
-                    alert("Câu này bạn chưa lưu đáp án! Hãy chuyển sang chế độ 'Sửa đáp án' để nhập trước.");
+                    alert("Bạn chưa lưu đáp án câu này! Chuyển sang chế độ Sửa để nhập.");
                     return;
                 }
             } else if (currentMode === 'quiz-ai') {
                 keyToCompare = aiAnswers[qIndex];
             }
 
-            // Clear cũ
             parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('correct', 'wrong'));
-
-            // Check
             if (optIndex === keyToCompare) {
                 btnElement.classList.add('correct');
             } else {
